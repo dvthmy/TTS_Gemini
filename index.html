@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athena TTS — Gemini Voice Demo</title>
+<style>
+  :root {
+    --bg: #f5f7ff;
+    --surface: #ffffff;
+    --surface2: #eef0f8;
+    --border: #dde1f0;
+    --accent: #4f6ef7;
+    --text: #1e2233;
+    --muted: #6b748f;
+    --green: #059669;
+    --code-bg: #f0f2fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #4f6ef7 0%, #7c5cfc 100%);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    color: #fff;
+  }
+  header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+  header p { opacity: 0.85; margin-top: 0.5rem; font-size: 0.95rem; }
+  .header-meta {
+    display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;
+  }
+  .header-meta span {
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.82rem; color: #fff;
+  }
+
+  /* OVERVIEW */
+  .overview {
+    max-width: 860px; margin: 2.5rem auto 0; padding: 0 1.5rem;
+  }
+  .overview h2 {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 0.75rem;
+  }
+  .overview-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  .overview-table th {
+    text-align: left; padding: 0.5rem 1rem; color: var(--muted);
+    border-bottom: 1px solid var(--border); font-weight: 600; background: var(--surface2);
+  }
+  .overview-table td { padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .overview-table tr:last-child td { border-bottom: none; }
+  .overview-table code {
+    background: var(--code-bg); padding: 0.15rem 0.45rem;
+    border-radius: 4px; font-size: 0.81rem; color: var(--accent);
+  }
+
+  /* CONTROLS */
+  .controls {
+    max-width: 1100px; margin: 2rem auto 1.25rem; padding: 0 1.5rem;
+    display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
+  }
+  .controls input {
+    flex: 1; min-width: 200px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.88rem; outline: none;
+  }
+  .controls input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #4f6ef718; }
+  .filter-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.81rem;
+    font-weight: 500; transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .count { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+
+  /* GRID */
+  .grid {
+    max-width: 1100px; margin: 0 auto 3rem; padding: 0 1.5rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 20px rgba(79,110,247,0.1); border-color: #c5cef7; }
+  .card-header {
+    padding: 1rem 1.2rem 0.6rem;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;
+  }
+  .voice-name { font-size: 1.05rem; font-weight: 700; }
+  .voice-gender { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+  .style-badge {
+    font-size: 0.71rem; padding: 0.2rem 0.6rem; border-radius: 999px;
+    font-weight: 600; white-space: nowrap; flex-shrink: 0;
+  }
+  .review {
+    padding: 0 1.2rem 0.85rem; font-size: 0.82rem; color: var(--muted); line-height: 1.55;
+  }
+  .audio-wrap { padding: 0 1.2rem 1rem; }
+  audio { width: 100%; height: 36px; border-radius: 8px; accent-color: var(--accent); }
+
+  /* USAGE SECTION */
+  .usage-section {
+    max-width: 860px; margin: 0 auto 3rem; padding: 0 1.5rem;
+  }
+  .usage-section h2 {
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem;
+    padding-bottom: 0.6rem; border-bottom: 2px solid var(--border);
+  }
+  .usage-block { margin-bottom: 1.75rem; }
+  .usage-block h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text); }
+  .usage-block p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.6rem; }
+  .code-wrap { position: relative; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.1rem; font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.78rem; line-height: 1.6; overflow-x: auto; color: #2d3561;
+  }
+  .copy-btn {
+    position: absolute; top: 0.5rem; right: 0.6rem;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 0.2rem 0.6rem; border-radius: 6px; cursor: pointer; font-size: 0.7rem;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .copy-btn.copied { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* syntax */
+  .k { color: #7c3aed; font-weight: 600; }
+  .s { color: #059669; }
+  .c { color: #9ca3af; }
+  .f { color: #2563eb; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 1.5rem;
+    text-align: center; color: var(--muted); font-size: 0.82rem; background: var(--surface);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.5rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Athena TTS — Gemini Voice Demo</h1>
+  <p>30 giọng Gemini 2.5 Pro TTS qua LiteLLM Proxy · nghe thử và xem cách dùng bên dưới</p>
+  <div class="header-meta">
+    <span>gemini-2.5-pro-preview-tts</span>
+    <span>litellm.athena.tools</span>
+    <span>WAV · 24kHz · Mono</span>
+    <span>30 voices</span>
+  </div>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="🔍  Tìm giọng… (Zephyr, Warm, Clear…)" oninput="filterCards()">
+  <button class="filter-btn active" onclick="setFilter('all',this)">Tất cả</button>
+  <button class="filter-btn" onclick="setFilter('Bright,Upbeat,Lively,Excitable,Youthful,Breezy',this)">Năng động</button>
+  <button class="filter-btn" onclick="setFilter('Soft,Gentle,Warm,Breathy',this)">Nhẹ nhàng</button>
+  <button class="filter-btn" onclick="setFilter('Firm,Informative,Knowledgeable,Clear,Even',this)">Chuyên nghiệp</button>
+  <button class="filter-btn" onclick="setFilter('Casual,Easy-going,Friendly',this)">Thoải mái</button>
+  <button class="filter-btn" onclick="setFilter('Smooth,Mature,Gravelly,Forward',this)">Đặc biệt</button>
+  <span class="count" id="count">30 giọng</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- USAGE -->
+<div class="usage-section">
+  <h2>Cách sử dụng</h2>
+
+  <div class="usage-block">
+    <h3>Python</h3>
+    <p>Gọi endpoint <code>/v1/audio/speech</code> theo chuẩn OpenAI TTS. Thay <code>voice</code> bằng tên giọng bất kỳ ở trên.</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyBlock('code-py')">Copy</button>
+      <pre id="code-py"><span class="k">import</span> requests
+
+response = requests.<span class="f">post</span>(
+    <span class="s">"https://litellm.athena.tools/v1/audio/speech"</span>,
+    headers={
+        <span class="s">"Authorization"</span>: <span class="s">"Bearer YOUR_API_KEY"</span>,
+        <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>,
+    },
+    json={
+        <span class="s">"model"</span>: <span class="s">"gemini-2.5-pro-preview-tts"</span>,
+        <span class="s">"input"</span>: <span class="s">"Hello, this is a test."</span>,
+        <span class="s">"voice"</span>: <span class="s">"Zephyr"</span>,  <span class="c"># thay tên giọng tại đây</span>
+    }
+)
+<span class="k">with</span> <span class="f">open</span>(<span class="s">"output.wav"</span>, <span class="s">"wb"</span>) <span class="k">as</span> f:
+    f.<span class="f">write</span>(response.content)</pre>
+    </div>
+  </div>
+
+  <div class="usage-block">
+    <h3>cURL</h3>
+    <p>Chạy thẳng từ terminal, kết quả lưu thành file <code>.wav</code>.</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyBlock('code-curl')">Copy</button>
+      <pre id="code-curl">curl -X POST \
+  https://litellm.athena.tools/v1/audio/speech \
+  -H <span class="s">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{
+    "model": "gemini-2.5-pro-preview-tts",
+    "input": "Hello, this is a test.",
+    "voice": "Zephyr"
+  }'</span> \
+  --output output.wav</pre>
+    </div>
+  </div>
+
+  <div class="usage-block">
+    <h3>Multi-speaker (hội thoại)</h3>
+    <p>Dùng Gemini pass-through để tạo audio nhiều giọng cùng lúc.</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyBlock('code-multi')">Copy</button>
+      <pre id="code-multi"><span class="k">import</span> wave, base64, requests
+
+payload = {
+    <span class="s">"contents"</span>: [{<span class="s">"parts"</span>: [{<span class="s">"text"</span>: <span class="s">"Alice: Hello!\nBob: Hi there!"</span>}]}],
+    <span class="s">"generationConfig"</span>: {
+        <span class="s">"responseModalities"</span>: [<span class="s">"AUDIO"</span>],
+        <span class="s">"speechConfig"</span>: {
+            <span class="s">"multiSpeakerVoiceConfig"</span>: {
+                <span class="s">"speakerVoiceConfigs"</span>: [
+                    {<span class="s">"speaker"</span>: <span class="s">"Alice"</span>, <span class="s">"voiceConfig"</span>: {<span class="s">"prebuiltVoiceConfig"</span>: {<span class="s">"voiceName"</span>: <span class="s">"Aoede"</span>}}},
+                    {<span class="s">"speaker"</span>: <span class="s">"Bob"</span>,   <span class="s">"voiceConfig"</span>: {<span class="s">"prebuiltVoiceConfig"</span>: {<span class="s">"voiceName"</span>: <span class="s">"Charon"</span>}}},
+                ]
+            }
+        }
+    }
+}
+r = requests.<span class="f">post</span>(
+    <span class="s">"https://litellm.athena.tools/gemini/v1beta/models/gemini-2.5-pro-preview-tts:generateContent"</span>,
+    headers={<span class="s">"Authorization"</span>: <span class="s">"Bearer YOUR_API_KEY"</span>},
+    json=payload
+)
+pcm = base64.<span class="f">b64decode</span>(r.json()[<span class="s">"candidates"</span>][<span class="s">0</span>][<span class="s">"content"</span>][<span class="s">"parts"</span>][<span class="s">0</span>][<span class="s">"inlineData"</span>][<span class="s">"data"</span>])
+<span class="k">with</span> wave.<span class="f">open</span>(<span class="s">"output_multi.wav"</span>, <span class="s">"wb"</span>) <span class="k">as</span> wf:
+    wf.<span class="f">setnchannels</span>(<span class="s">1</span>); wf.<span class="f">setsampwidth</span>(<span class="s">2</span>); wf.<span class="f">setframerate</span>(<span class="s">24000</span>); wf.<span class="f">writeframes</span>(pcm)</pre>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Model: <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini 2.5 Pro TTS</a> &nbsp;·&nbsp;
+  Proxy: <a href="https://litellm.athena.tools" target="_blank">litellm.athena.tools</a> &nbsp;·&nbsp;
+  Docs: <a href="https://docs.litellm.ai/docs/text_to_speech" target="_blank">LiteLLM TTS Docs</a>
+</footer>
+
+<script>
+const VOICES = [
+  { name: "Zephyr",        style: "Bright",        styleVi: "Rực rỡ",       gender: "F",
+    review: "Giọng nữ sáng, rõ ràng và tự tin. Phù hợp cho nội dung motivational, intro video, hoặc narrator podcast năng động." },
+  { name: "Puck",          style: "Upbeat",        styleVi: "Vui tươi",     gender: "M",
+    review: "Giọng nam trẻ trung, luôn có năng lượng tích cực. Tốt cho hướng dẫn sản phẩm, quảng cáo, hoặc giọng nhân vật hoạt hình." },
+  { name: "Charon",        style: "Informative",   styleVi: "Thông tin",    gender: "M",
+    review: "Giọng nam trung tính, nhịp điệu đều đặn — lý tưởng cho audiobook, giải thích kỹ thuật, hoặc voiceover tài liệu doanh nghiệp." },
+  { name: "Kore",          style: "Firm",          styleVi: "Quyết đoán",   gender: "F",
+    review: "Giọng nữ mạnh mẽ, có thẩm quyền. Tốt cho thông báo chính thức, hướng dẫn an toàn, hoặc narrator phim tài liệu." },
+  { name: "Fenrir",        style: "Excitable",     styleVi: "Phấn khích",   gender: "M",
+    review: "Giọng nam đầy nhiệt huyết, cảm xúc cao. Phù hợp với quảng cáo thể thao, game, hoặc nội dung hype event." },
+  { name: "Leda",          style: "Youthful",      styleVi: "Trẻ trung",    gender: "F",
+    review: "Giọng nữ tươi sáng, nghe có cảm giác gần gũi và hiện đại. Dùng tốt cho app học tập, nội dung Gen-Z, hoặc chatbot thân thiện." },
+  { name: "Orus",          style: "Firm",          styleVi: "Quyết đoán",   gender: "M",
+    review: "Giọng nam dứt khoát, trầm vừa phải. Phù hợp cho thông báo hệ thống, narrator chuyên nghiệp, hoặc explainer B2B." },
+  { name: "Aoede",         style: "Breezy",        styleVi: "Bay bổng",     gender: "F",
+    review: "Giọng nữ nhẹ nhàng, tự nhiên như đang trò chuyện. Tốt cho podcast lifestyle, hướng dẫn du lịch, hoặc storytelling." },
+  { name: "Callirrhoe",    style: "Easy-going",    styleVi: "Thảnh thơi",   gender: "F",
+    review: "Giọng nữ thoải mái, không áp lực. Tốt cho meditation app, hướng dẫn wellness, hoặc nội dung ASMR-style." },
+  { name: "Autonoe",       style: "Bright",        styleVi: "Rực rỡ",       gender: "F",
+    review: "Tương tự Zephyr nhưng nhẹ hơn một chút. Nghe rõ và dễ chịu, phù hợp cho e-learning và hướng dẫn sử dụng." },
+  { name: "Enceladus",     style: "Breathy",       styleVi: "Thổ khí",      gender: "M",
+    review: "Giọng nam có hơi thở nhẹ, tạo cảm giác thân mật và trầm lắng. Phù hợp cho audiobook lãng mạn hoặc nội dung thiền." },
+  { name: "Iapetus",       style: "Clear",         styleVi: "Sắc nét",      gender: "M",
+    review: "Giọng nam cực kỳ rõ ràng, phát âm chuẩn. Lý tưởng cho tài liệu hướng dẫn, IVR điện thoại, hoặc e-learning." },
+  { name: "Umbriel",       style: "Easy-going",    styleVi: "Thảnh thơi",   gender: "M",
+    review: "Giọng nam nhẹ nhàng, không gây áp lực — cặp nam tương đương của Callirrhoe. Tốt cho nội dung casual hoặc companion app." },
+  { name: "Algieba",       style: "Smooth",        styleVi: "Mượt mà",      gender: "M",
+    review: "Giọng nam trơn tru, dễ nghe dài. Phù hợp cho audiobook dài tập, narration podcast, hoặc explainer video chuyên nghiệp." },
+  { name: "Despina",       style: "Smooth",        styleVi: "Mượt mà",      gender: "F",
+    review: "Giọng nữ mượt mà, tinh tế và duyên dáng — phù hợp cho thương hiệu cao cấp hoặc narration fashion." },
+  { name: "Erinome",       style: "Clear",         styleVi: "Sắc nét",      gender: "F",
+    review: "Giọng nữ rõ ràng, ngữ điệu tự nhiên. Tốt cho khóa học online, hướng dẫn thao tác, hoặc FAQ tự động." },
+  { name: "Algenib",       style: "Gravelly",      styleVi: "Khàn trầm",    gender: "M",
+    review: "Giọng nam đặc biệt — hơi khàn và có kết cấu. Tạo cảm giác kinh nghiệm và cá tính. Dùng cho phim tài liệu hoặc narration cinematic." },
+  { name: "Rasalgethi",    style: "Informative",   styleVi: "Thông tin",    gender: "M",
+    review: "Nhịp điệu chuẩn cho thuyết trình. Cân bằng giữa chuyên nghiệp và dễ nghe — tốt cho video giảng dạy hoặc thuyết minh sản phẩm." },
+  { name: "Laomedeia",     style: "Upbeat",        styleVi: "Vui tươi",     gender: "F",
+    review: "Giọng nữ vui vẻ, nhiều năng lượng. Tốt cho app trẻ em, game mobile, hoặc thông báo push notification thân thiện." },
+  { name: "Achernar",      style: "Soft",          styleVi: "Mềm mại",      gender: "F",
+    review: "Giọng nữ nhỏ nhẹ, êm ái. Phù hợp cho nội dung trẻ em, sleep story, hoặc app mindfulness." },
+  { name: "Alnilam",       style: "Firm",          styleVi: "Quyết đoán",   gender: "M",
+    review: "Giọng nam dứt khoát, ít cảm xúc. Phù hợp cho thông báo khẩn, legal disclaimer, hoặc voiceover tổ chức." },
+  { name: "Schedar",       style: "Even",          styleVi: "Đều đặn",      gender: "M",
+    review: "Giọng nam phẳng, nhịp điệu ổn định — ít biến động nhất trong bộ. Lý tưởng cho nội dung kỹ thuật cần sự nhất quán." },
+  { name: "Gacrux",        style: "Mature",        styleVi: "Chín chắn",    gender: "M",
+    review: "Giọng nam trưởng thành, trầm ấm. Tạo cảm giác đáng tin cậy — phù hợp cho narration phim tài liệu hoặc thương hiệu uy tín." },
+  { name: "Pulcherrima",   style: "Forward",       styleVi: "Nổi bật",      gender: "F",
+    review: "Giọng nữ đặc sắc, nổi bật ngay từ câu đầu. Tốt cho hook quảng cáo, trailer phim, hoặc bất kỳ nội dung cần ấn tượng mạnh." },
+  { name: "Achird",        style: "Friendly",      styleVi: "Thân thiện",   gender: "M",
+    review: "Giọng nam ấm áp, dễ tiếp cận. Phù hợp cho chatbot hỗ trợ khách hàng, onboarding app, hoặc trợ lý ảo." },
+  { name: "Zubenelgenubi", style: "Casual",        styleVi: "Bình thường",  gender: "M",
+    review: "Giọng nam tự nhiên như đang nói chuyện hằng ngày. Hoàn hảo cho podcast, video blog, hoặc voiceover informal." },
+  { name: "Vindemiatrix",  style: "Gentle",        styleVi: "Nhẹ nhàng",    gender: "F",
+    review: "Giọng nữ dịu dàng, chăm sóc. Phù hợp cho ứng dụng sức khỏe tâm thần, hướng dẫn thiền, hoặc nội dung parenting." },
+  { name: "Sadachbia",     style: "Lively",        styleVi: "Sinh động",    gender: "F",
+    review: "Giọng nữ sôi nổi, có sức sống. Tốt cho nội dung social media, kids edu-app, hoặc presenter cho event online." },
+  { name: "Sadaltager",    style: "Knowledgeable", styleVi: "Am hiểu",      gender: "M",
+    review: "Giọng nam tự tin và am tường. Lý tưởng cho giải thích chủ đề phức tạp, course narration, hoặc podcast chuyên môn." },
+  { name: "Sulafat",       style: "Warm",          styleVi: "Ấm áp",        gender: "F",
+    review: "Giọng nữ ấm áp, dễ chịu — cảm giác như đang được kể chuyện. Tốt cho storytelling, audiobook, hoặc brand voice thân thiện." },
+];
+
+const STYLE_COLORS = {
+  "Bright":        ["#f59e0b","#fffbeb"],
+  "Upbeat":        ["#10b981","#ecfdf5"],
+  "Informative":   ["#3b82f6","#eff6ff"],
+  "Firm":          ["#ef4444","#fef2f2"],
+  "Excitable":     ["#f97316","#fff7ed"],
+  "Youthful":      ["#d946ef","#fdf4ff"],
+  "Breezy":        ["#06b6d4","#ecfeff"],
+  "Easy-going":    ["#22c55e","#f0fdf4"],
+  "Breathy":       ["#8b5cf6","#f5f3ff"],
+  "Clear":         ["#2563eb","#eff6ff"],
+  "Smooth":        ["#0d9488","#f0fdfa"],
+  "Gravelly":      ["#6b7280","#f9fafb"],
+  "Soft":          ["#ec4899","#fdf2f8"],
+  "Even":          ["#64748b","#f8fafc"],
+  "Mature":        ["#7c3aed","#f5f3ff"],
+  "Forward":       ["#db2777","#fdf2f8"],
+  "Friendly":      ["#ca8a04","#fefce8"],
+  "Casual":        ["#059669","#ecfdf5"],
+  "Gentle":        ["#f43f5e","#fff1f2"],
+  "Lively":        ["#e11d48","#fff1f2"],
+  "Knowledgeable": ["#1d4ed8","#eff6ff"],
+  "Warm":          ["#ea580c","#fff7ed"],
+};
+
+function buildCard(v) {
+  const [color, bg] = STYLE_COLORS[v.style] || ["#4f6ef7","#eef0f8"];
+  return `
+  <div class="card" data-style="${v.style}" data-name="${v.name.toLowerCase()}">
+    <div class="card-header">
+      <div>
+        <div class="voice-name">${v.name}</div>
+        <div class="voice-gender">${v.gender === 'F' ? '♀ Female' : '♂ Male'}</div>
+      </div>
+      <span class="style-badge" style="background:${bg};color:${color}">${v.style} · ${v.styleVi}</span>
+    </div>
+    <div class="review">${v.review}</div>
+    <div class="audio-wrap">
+      <audio controls preload="none" src="voice_samples/${v.name}.wav"></audio>
+    </div>
+  </div>`;
+}
+
+document.getElementById('grid').innerHTML = VOICES.map(buildCard).join('');
+
+let activeStyles = 'all';
+function setFilter(styles, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeStyles = styles;
+  filterCards();
+}
+function filterCards() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const cards = document.querySelectorAll('.card');
+  let visible = 0;
+  cards.forEach(card => {
+    const matchQ = !q || card.dataset.name.includes(q) || card.dataset.style.toLowerCase().includes(q);
+    const matchS = activeStyles === 'all' || activeStyles.toLowerCase().split(',').some(s => card.dataset.style.toLowerCase() === s.trim());
+    card.style.display = (matchQ && matchS) ? '' : 'none';
+    if (matchQ && matchS) visible++;
+  });
+  document.getElementById('count').textContent = `${visible} giọng`;
+}
+
+function copyBlock(id) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(`[onclick="copyBlock('${id}')"]`);
+    btn.textContent = '✓ Copied'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+</script>
+</body>
+</html>
