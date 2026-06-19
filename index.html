@@ -25,21 +25,7 @@
   }
 
   /* HEADER */
-  header {
-    background: linear-gradient(135deg, #4f6ef7 0%, #7c5cfc 100%);
-    padding: 2.5rem 2rem 2rem;
-    text-align: center;
-    color: #fff;
-  }
-  header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
-  header p { opacity: 0.85; margin-top: 0.5rem; font-size: 0.95rem; }
-  .header-meta {
-    display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;
-  }
-  .header-meta span {
-    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
-    padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.82rem; color: #fff;
-  }
+  header { display: none; }
 
   /* OVERVIEW */
   .overview {
@@ -63,55 +49,88 @@
 
   /* CONTROLS */
   .controls {
-    max-width: 1100px; margin: 2rem auto 1.25rem; padding: 0 1.5rem;
-    display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
+    margin: 0 0 0.75rem; padding: 0;
+    display: flex; gap: 0.6rem; align-items: center;
   }
   .controls input {
-    flex: 1; min-width: 200px; background: var(--surface); border: 1px solid var(--border);
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
     color: var(--text); padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.88rem; outline: none;
   }
   .controls input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #4f6ef718; }
-  .filter-btn {
-    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.81rem;
-    font-weight: 500; transition: all 0.15s;
-  }
-  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .count { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+  .count { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 
-  /* GRID */
-  .grid {
-    max-width: 1100px; margin: 0 auto 3rem; padding: 0 1.5rem;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem;
+  /* LIST */
+  .grid { margin: 0; padding: 0; }
+  .list-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden;
   }
 
-  /* CARD */
+  /* ROW */
   .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden; transition: box-shadow 0.2s, border-color 0.2s;
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
   }
-  .card:hover { box-shadow: 0 4px 20px rgba(79,110,247,0.1); border-color: #c5cef7; }
-  .card-header {
-    padding: 1rem 1.2rem 0.6rem;
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;
-  }
-  .voice-name { font-size: 1.05rem; font-weight: 700; }
-  .voice-gender { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+  .card:last-child { border-bottom: none; }
+  .card:hover { background: #f8f9ff; }
+  .voice-name { font-size: 0.95rem; font-weight: 700; }
+  .voice-gender { font-size: 0.75rem; color: var(--muted); }
   .style-badge {
-    font-size: 0.71rem; padding: 0.2rem 0.6rem; border-radius: 999px;
-    font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    font-size: 0.7rem; padding: 0.18rem 0.55rem; border-radius: 999px;
+    font-weight: 600; white-space: nowrap;
   }
-  .review {
-    padding: 0 1.2rem 0.85rem; font-size: 0.82rem; color: var(--muted); line-height: 1.55;
+  audio { width: 100%; height: 32px; accent-color: var(--accent); }
+
+  /* PAGE LAYOUT */
+  .page-wrap { max-width: 860px; margin: 0 auto; padding: 1.5rem 1.5rem 0; }
+  .section-block { margin-bottom: 3rem; }
+  .section-header {
+    display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;
+    padding-bottom: 0.75rem; border-bottom: 2px solid var(--border);
   }
-  .audio-wrap { padding: 0 1.2rem 1rem; }
-  audio { width: 100%; height: 36px; border-radius: 8px; accent-color: var(--accent); }
+  .section-num {
+    width: 2rem; height: 2rem; border-radius: 50%; flex-shrink: 0;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 700;
+  }
+  .section-title { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+  .section-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.1rem; }
+
+  /* FEEL SECTION */
+  .feel-section { margin: 0; padding: 0; }
+  .feel-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .feel-title { font-size: 1rem; font-weight: 700; }
+  .feel-meta { font-size: 0.82rem; color: var(--muted); }
+  .feel-meta code {
+    background: var(--code-bg); padding: 0.1rem 0.4rem;
+    border-radius: 4px; font-size: 0.8rem; color: var(--accent);
+  }
+  .feel-script {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem;
+    display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+  .feel-script-label {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; padding-top: 2px;
+  }
+  .feel-script-text {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.82rem; color: var(--text); line-height: 1.5;
+  }
 
   /* USAGE SECTION */
-  .usage-section {
-    max-width: 860px; margin: 0 auto 3rem; padding: 0 1.5rem;
-  }
+  .usage-section { margin: 0; padding: 0; }
   .usage-section h2 {
     font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem;
     padding-bottom: 0.6rem; border-bottom: 2px solid var(--border);
@@ -134,6 +153,22 @@
   .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
   .copy-btn.copied { background: var(--green); color: #fff; border-color: var(--green); }
 
+  /* AI STUDIO SECTION */
+  .aistudio-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .aistudio-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem;
+  }
+  .aistudio-label {
+    font-size: 0.82rem; font-weight: 600; color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  @media (max-width: 600px) {
+    .aistudio-grid { grid-template-columns: 1fr; }
+  }
+
   /* syntax */
   .k { color: #7c3aed; font-weight: 600; }
   .s { color: #059669; }
@@ -155,33 +190,57 @@
 </head>
 <body>
 
-<header>
-  <h1>Athena TTS — Gemini Voice Demo</h1>
-  <p>30 giọng Gemini 2.5 Pro TTS qua LiteLLM Proxy · nghe thử và xem cách dùng bên dưới</p>
-  <div class="header-meta">
-    <span>gemini-2.5-pro-preview-tts</span>
-    <span>litellm.athena.tools</span>
-    <span>WAV · 24kHz · Mono</span>
-    <span>30 voices</span>
-  </div>
-</header>
+<div class="page-wrap">
 
-<div class="controls">
-  <input type="text" id="search" placeholder="🔍  Tìm giọng… (Zephyr, Warm, Clear…)" oninput="filterCards()">
-  <button class="filter-btn active" onclick="setFilter('all',this)">Tất cả</button>
-  <button class="filter-btn" onclick="setFilter('Bright,Upbeat,Lively,Excitable,Youthful,Breezy',this)">Năng động</button>
-  <button class="filter-btn" onclick="setFilter('Soft,Gentle,Warm,Breathy',this)">Nhẹ nhàng</button>
-  <button class="filter-btn" onclick="setFilter('Firm,Informative,Knowledgeable,Clear,Even',this)">Chuyên nghiệp</button>
-  <button class="filter-btn" onclick="setFilter('Casual,Easy-going,Friendly',this)">Thoải mái</button>
-  <button class="filter-btn" onclick="setFilter('Smooth,Mature,Gravelly,Forward',this)">Đặc biệt</button>
-  <span class="count" id="count">30 giọng</span>
+<!-- SECTION 1 -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">1</span>
+    <div>
+      <div class="section-title">Kịch bản dài</div>
+      <div class="section-sub">Nghe tổng thể chất lượng, nhịp điệu, tông giọng từng voice</div>
+    </div>
+  </div>
+  <div class="feel-script">
+    <span class="feel-script-label">Transcript</span>
+    <span class="feel-script-text">In the early days of artificial intelligence, scientists dreamed of machines that could understand and speak like humans. Decades of research, countless experiments, and millions of lines of code later, that dream is becoming a reality. Today, text-to-speech systems can capture nuance, emotion, and rhythm in ways that were unimaginable just ten years ago. From audiobooks to virtual assistants, the human voice — in all its warmth and complexity — is now something a machine can begin to truly express.</span>
+  </div>
+  <div class="controls">
+    <input type="text" id="search" placeholder="🔍  Tìm giọng…" oninput="filterCards()">
+    <span class="count" id="count">30 giọng</span>
+  </div>
+  <div class="list-box" id="grid"></div>
 </div>
 
-<div class="grid" id="grid"></div>
+<!-- SECTION 2 -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">2</span>
+    <div>
+      <div class="section-title">Ngắn — nhấn nhá theo style</div>
+      <div class="section-sub">Câu ngắn có cảm xúc để đánh giá độ biểu cảm, nhấn nhá của từng giọng</div>
+    </div>
+  </div>
+  <div class="feel-script">
+    <span class="feel-script-label">Transcript</span>
+    <span class="feel-script-text">Wait... are you serious? That's incredible. I can't believe it.</span>
+    <span class="feel-script-label" style="margin-left:1rem">Style</span>
+    <span class="feel-script-text" style="color:var(--accent)">genuinely shocked and excited</span>
+  </div>
+  <div class="list-box" id="feel-grid"></div>
+</div>
 
-<!-- USAGE -->
+<!-- SECTION 3 -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-num">3</span>
+    <div>
+      <div class="section-title">Cách sử dụng</div>
+      <div class="section-sub">Python · cURL · Multi-speaker</div>
+    </div>
+  </div>
 <div class="usage-section">
-  <h2>Cách sử dụng</h2>
+  <h2 style="display:none">Cách sử dụng</h2>
 
   <div class="usage-block">
     <h3>Python</h3>
@@ -226,37 +285,30 @@ response = requests.<span class="f">post</span>(
   </div>
 
   <div class="usage-block">
-    <h3>Multi-speaker (hội thoại)</h3>
-    <p>Dùng Gemini pass-through để tạo audio nhiều giọng cùng lúc.</p>
-    <div class="code-wrap">
-      <button class="copy-btn" onclick="copyBlock('code-multi')">Copy</button>
-      <pre id="code-multi"><span class="k">import</span> wave, base64, requests
-
-payload = {
-    <span class="s">"contents"</span>: [{<span class="s">"parts"</span>: [{<span class="s">"text"</span>: <span class="s">"Alice: Hello!\nBob: Hi there!"</span>}]}],
-    <span class="s">"generationConfig"</span>: {
-        <span class="s">"responseModalities"</span>: [<span class="s">"AUDIO"</span>],
-        <span class="s">"speechConfig"</span>: {
-            <span class="s">"multiSpeakerVoiceConfig"</span>: {
-                <span class="s">"speakerVoiceConfigs"</span>: [
-                    {<span class="s">"speaker"</span>: <span class="s">"Alice"</span>, <span class="s">"voiceConfig"</span>: {<span class="s">"prebuiltVoiceConfig"</span>: {<span class="s">"voiceName"</span>: <span class="s">"Aoede"</span>}}},
-                    {<span class="s">"speaker"</span>: <span class="s">"Bob"</span>,   <span class="s">"voiceConfig"</span>: {<span class="s">"prebuiltVoiceConfig"</span>: {<span class="s">"voiceName"</span>: <span class="s">"Charon"</span>}}},
-                ]
-            }
-        }
-    }
-}
-r = requests.<span class="f">post</span>(
-    <span class="s">"https://litellm.athena.tools/gemini/v1beta/models/gemini-2.5-pro-preview-tts:generateContent"</span>,
-    headers={<span class="s">"Authorization"</span>: <span class="s">"Bearer YOUR_API_KEY"</span>},
-    json=payload
-)
-pcm = base64.<span class="f">b64decode</span>(r.json()[<span class="s">"candidates"</span>][<span class="s">0</span>][<span class="s">"content"</span>][<span class="s">"parts"</span>][<span class="s">0</span>][<span class="s">"inlineData"</span>][<span class="s">"data"</span>])
-<span class="k">with</span> wave.<span class="f">open</span>(<span class="s">"output_multi.wav"</span>, <span class="s">"wb"</span>) <span class="k">as</span> wf:
-    wf.<span class="f">setnchannels</span>(<span class="s">1</span>); wf.<span class="f">setsampwidth</span>(<span class="s">2</span>); wf.<span class="f">setframerate</span>(<span class="s">24000</span>); wf.<span class="f">writeframes</span>(pcm)</pre>
+    <h3>Google AI Studio — Multi-speaker</h3>
+    <p>Dùng giao diện AI Studio để tạo hội thoại nhiều giọng, không cần code.</p>
+    <div class="feel-script" style="margin-bottom:1rem">
+      <span class="feel-script-label">Script</span>
+      <span class="feel-script-text" style="white-space:pre-line"><b>Speaker 1 (Zephyr):</b> [curious] So tell me, what do you think is the biggest change AI will bring in the next five years?
+<b>Speaker 2 (Charon):</b> [excited] Honestly, I think it will completely transform how we work. [thoughtful] But the real question is whether we are ready for it.
+<b>Speaker 1 (Zephyr):</b> [laughs] That's a great point. And on that note, thanks for joining us today!</span>
+    </div>
+    <div class="aistudio-block" style="margin-bottom:0.75rem">
+      <div class="aistudio-label">🎬 Hướng dẫn — Record</div>
+      <video controls preload="metadata" style="width:100%;border-radius:8px;background:#000">
+        <source src="Recording 2026-06-19 121304.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="aistudio-block">
+      <div class="aistudio-label">🔊 Generated Audio</div>
+      <audio controls preload="metadata" src="Generated Audio June 19, 2026 - 12_15PM.wav" style="width:100%"></audio>
     </div>
   </div>
-</div>
+
+</div><!-- end usage-section -->
+</div><!-- end section-block 3 -->
+
+</div><!-- end page-wrap -->
 
 <footer>
   Model: <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini 2.5 Pro TTS</a> &nbsp;·&nbsp;
@@ -357,21 +409,32 @@ function buildCard(v) {
   const [color, bg] = STYLE_COLORS[v.style] || ["#4f6ef7","#eef0f8"];
   return `
   <div class="card" data-style="${v.style}" data-name="${v.name.toLowerCase()}">
-    <div class="card-header">
-      <div>
-        <div class="voice-name">${v.name}</div>
-        <div class="voice-gender">${v.gender === 'F' ? '♀ Female' : '♂ Male'}</div>
-      </div>
-      <span class="style-badge" style="background:${bg};color:${color}">${v.style} · ${v.styleVi}</span>
-    </div>
-    <div class="review">${v.review}</div>
-    <div class="audio-wrap">
-      <audio controls preload="none" src="voice_samples/${v.name}.wav"></audio>
+    <div class="voice-name">${v.name}</div>
+    <audio controls preload="metadata" src="voice_samples/${v.name}.wav"></audio>
+    <div style="display:flex;gap:0.4rem;align-items:center">
+      <span class="style-badge" style="background:${v.gender==='F'?'#fdf2f8':'#eff6ff'};color:${v.gender==='F'?'#db2777':'#2563eb'}">${v.gender === 'F' ? 'Female' : 'Male'}</span>
+      <span class="style-badge" style="background:${bg};color:${color}">${v.style}</span>
     </div>
   </div>`;
 }
 
+VOICES.sort((a, b) => a.name.localeCompare(b.name));
 document.getElementById('grid').innerHTML = VOICES.map(buildCard).join('');
+document.getElementById('count').textContent = `${VOICES.length} giọng`;
+
+// Feel grid — same voices, different audio src
+document.getElementById('feel-grid').innerHTML = VOICES.map(v => {
+  const [color, bg] = STYLE_COLORS[v.style] || ["#4f6ef7","#eef0f8"];
+  return `
+  <div class="card" data-style="${v.style}" data-name="${v.name.toLowerCase()}">
+    <div class="voice-name">${v.name}</div>
+    <audio controls preload="metadata" src="feel_samples/${v.name}.wav"></audio>
+    <div style="display:flex;gap:0.4rem;align-items:center">
+      <span class="style-badge" style="background:${v.gender==='F'?'#fdf2f8':'#eff6ff'};color:${v.gender==='F'?'#db2777':'#2563eb'}">${v.gender === 'F' ? 'Female' : 'Male'}</span>
+      <span class="style-badge" style="background:${bg};color:${color}">${v.style}</span>
+    </div>
+  </div>`;
+}).join('');
 
 let activeStyles = 'all';
 function setFilter(styles, btn) {
